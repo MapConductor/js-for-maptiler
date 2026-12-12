@@ -51,6 +51,9 @@ export class MapTilerViewState
     // android の `setMapDesignType` → `map.setStyle` と同じ位置づけ。
     const controller = this.attachedMapController as { setMapDesignType?: (design: MapTilerMapDesignType) => void } | null;
     controller?.setMapDesignType?.(value);
+    // Tells a view that only redraws on tracked changes (Vue) that the design
+    // changed. Optional call: a js-sdk-core without it (0.5.0) simply has no listener.
+    this.notifyMapDesignTypeChanged?.();
   }
 
   // Called by MapTilerView when controller is initialized

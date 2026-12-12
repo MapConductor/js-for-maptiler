@@ -99,7 +99,15 @@ export class MapTilerViewController
     super();
     this.apiKey = apiKey;
     this.mapInstance = holder.map;
-    this.initialized = holder.map.loaded();
+    // `MapTilerProvider.initialize()` awaits `map.once('load')` before it builds
+    // this controller, so the `on('load')` listener wired below never fires,
+    // and `holder.map.loaded()` is false here: it also waits for pending tiles,
+    // which right after load are always still coming. Asking it meant
+    // `notifyMapInitialized()` never ran and `onMapLoaded` / `useMapLoaded()`
+    // never reported a loaded MapTiler map. js-for-maplibre fixed the same thing
+    // (see the comment in MapLibreViewController): the provider has waited for
+    // load, so this is initialized.
+    this.initialized = true;
     this.holder = holder;
     this.holder.setController(this);
     this.styleReadyRef = styleReadyRef;
